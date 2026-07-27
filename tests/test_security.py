@@ -74,12 +74,12 @@ def test_voice_enrollment_requires_consent_and_verified_phone(client):
 
 
 def test_twilio_signature_verification():
-    from echoself.providers.twilio import verify_twilio_signature
-
     import base64 as b64
     import hashlib
     import hmac as hm
     import os
+
+    from echoself.providers.twilio import verify_twilio_signature
 
     os.environ["TWILIO_AUTH_TOKEN"] = "testtoken123"
     from echoself.config import reset_settings_cache

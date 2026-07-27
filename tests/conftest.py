@@ -9,7 +9,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
     """A fresh app + fresh SQLite DB + fresh settings per test."""
-    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path}/test.db")
+    # CI's postgres job sets TEST_DATABASE_URL; default is per-test SQLite.
+    db_url = os.environ.get("TEST_DATABASE_URL") or f"sqlite:///{tmp_path}/test.db"
+    monkeypatch.setenv("DATABASE_URL", db_url)
     monkeypatch.setenv("ECHOSELF_ENV", "local")
     monkeypatch.setenv("MEDIA_DIR", str(tmp_path / "media"))
     monkeypatch.setenv("SECRET_KEY", "test-secret-key-not-for-production")
@@ -24,6 +26,13 @@ def client(tmp_path, monkeypatch):
     reset_engine()
     reset_provider_cache()
     rate_limiter.reset()
+
+    if os.environ.get("TEST_DATABASE_URL"):
+        # Shared database (CI postgres job): start each test from a clean schema.
+        from echoself import models
+        from echoself.db import get_engine
+
+        models.Base.metadata.drop_all(get_engine())
 
     from fastapi.testclient import TestClient
 

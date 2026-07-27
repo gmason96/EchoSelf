@@ -5,7 +5,6 @@ from __future__ import annotations
 import base64
 import logging
 import os
-import secrets
 import uuid
 from datetime import timedelta
 
@@ -18,6 +17,7 @@ from sqlalchemy.orm import Session
 from .. import CONSENT_VERSION, clock
 from ..config import get_settings
 from ..db import get_db
+from ..domain.states import audit
 from ..models import (
     CallRun,
     CallTurn,
@@ -37,7 +37,6 @@ from ..models import (
 from ..observability import log, mask_phone
 from ..providers import get_telephony_provider, get_voice_provider
 from ..security import hash_secret, sign_media_url, verify_media_sig, verify_secret
-from ..domain.states import audit
 from .deps import client_ip, current_user, limit
 from .schemas import (
     GoalIn,
