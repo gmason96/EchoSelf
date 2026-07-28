@@ -1,0 +1,48 @@
+# Local development stack. `docker compose up` gives you Postgres, Redis,
+# the API (with web app), and a dedicated worker. Sim providers by default —
+# no paid credentials needed.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: echoself
+      POSTGRES_PASSWORD: echoself
+      POSTGRES_DB: echoself
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U echoself"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    # Reserved for a shared rate limiter / cache; the durable scheduler is
+    # database-backed by design (see ARCHITECTURE.md).
+    image: redis:7-alpine
+
+  api:
+    build: .
+    environment: &env
+      ECHOSELF_ENV: local
+      DATABASE_URL: postgresql+psycopg2://echoself:echoself@postgres:5432/echoself
+      SECRET_KEY: local-compose-secret-change-me
+      MEDIA_DIR: /srv/echoself/var/media
+      TELEPHONY_PROVIDER: sim
+      VOICE_PROVIDER: sim
+      LLM_PROVIDER: local
+    ports: ["8000:8000"]
+    volumes: [media:/srv/echoself/var/media]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  worker:
+    build: .
+    command: ["python", "-m", "echoself.worker"]
+    environment: *env
+    volumes: [media:/srv/echoself/var/media]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  media:
