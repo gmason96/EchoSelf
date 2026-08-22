@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Continuity — Tell us about your parent</title>
+<style>
+  :root{--ink:#2b2320;--soft:#6b5d55;--paper:#faf6f0;--accent:#8a4b2d;--line:#e6ddd2}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);font-family:Georgia,serif;line-height:1.6;font-size:18px}
+  .wrap{max-width:620px;margin:0 auto;padding:32px 24px 80px}
+  .mark{font-variant:small-caps;letter-spacing:.18em;color:var(--soft);font-size:16px}
+  h1{font-size:30px;font-weight:normal;margin:28px 0 8px}
+  .lede{color:var(--soft);margin-bottom:28px}
+  label{display:block;font-weight:bold;margin:20px 0 6px;font-size:16px}
+  .hint{font-weight:normal;color:var(--soft);font-size:15px}
+  input,textarea,select{width:100%;font:inherit;font-size:17px;padding:10px 12px;
+    border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+  textarea{min-height:96px}
+  button{margin-top:28px;background:var(--accent);color:#fff;border:none;cursor:pointer;
+    font:inherit;font-size:19px;padding:14px 28px;border-radius:6px}
+  .done{display:none;margin-top:32px;padding:24px;background:#fff;border:1px solid var(--line);border-radius:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="mark">Continuity</div>
+  <h1>Thank you. One more step.</h1>
+  <p class="lede">Payment received. Here's what happens next: <b>we email you within 48 hours to schedule</b>, the first call happens <b>within 7 days</b>, and you can get a <b>full refund any time before the second call</b>. Now — tell us about your parent, so the first conversation lands well.</p>
+
+  <form id="f">
+    <label>Your name</label><input name="buyer_name" required>
+    <label>Your email <span class="hint">(where scheduling and highlights go)</span></label>
+    <input name="buyer_email" type="email" required>
+    <label>Your phone <span class="hint">(for quick scheduling questions only)</span></label>
+    <input name="buyer_phone">
+
+    <label>Your parent's name <span class="hint">(and what they like to be called)</span></label>
+    <input name="parent_name" required>
+    <label>Your parent's phone number</label><input name="parent_phone" required>
+    <label>Their timezone</label>
+    <select name="parent_timezone">
+      <option>Eastern</option><option>Central</option><option>Mountain</option>
+      <option>Pacific</option><option>Alaska</option><option>Hawaii</option><option>Other</option>
+    </select>
+    <label>They are your…</label>
+    <select name="relationship">
+      <option>Mother</option><option>Father</option><option>Grandmother</option>
+      <option>Grandfather</option><option>Other</option>
+    </select>
+
+    <label>Three things you wish you'd asked them
+      <span class="hint">— the questions you keep meaning to ask. We'll make sure they get asked.</span></label>
+    <textarea name="wish_asked" required></textarea>
+
+    <label>Anything to steer around
+      <span class="hint">— losses, estrangements, topics that shouldn't come up. We'll respect this completely.</span></label>
+    <textarea name="topics_avoid"></textarea>
+
+    <label>Hearing, health, or phone notes
+      <span class="hint">— hard of hearing, tires in the afternoon, landline only, etc.</span></label>
+    <textarea name="hearing_tech_notes"></textarea>
+
+    <label>Best days/times for their calls</label>
+    <input name="best_call_times" placeholder="e.g. weekday mornings, never Sundays">
+
+    <button type="submit">Send — and we'll take it from here</button>
+  </form>
+
+  <div class="done" id="done">
+    <p><b>Got it.</b> Watch your email — scheduling within 48 hours. In the meantime, we'll send you a short note you can pass to your parent so our first call is expected and welcome. If anything comes up, just reply to any email from us.</p>
+  </div>
+</div>
+
+<script>
+const cs = new URLSearchParams(location.search).get("cs") || "";
+const vid = (()=>{try{return localStorage.getItem("cvid")||"anon"}catch{return "anon"}})();
+document.getElementById("f").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target).entries());
+  data.cs = cs; data.visitor_id = vid;
+  try {
+    await fetch("/api/intake", {method:"POST",
+      headers:{"Content-Type":"application/json"}, body: JSON.stringify(data)});
+  } catch {}
+  e.target.style.display = "none";
+  document.getElementById("done").style.display = "block";
+});
+</script>
+</body>
+</html>
