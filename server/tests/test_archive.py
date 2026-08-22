@@ -108,7 +108,7 @@ def test_share_scope_matrix_enforced(client, fake_payments, staff_client):
 
 
 def test_revoked_grant_loses_access(client, fake_payments, staff_client):
-    fam, _iid, story_ids = completed_session(client, fake_payments, staff_client)
+    fam, _iid, _story_ids = completed_session(client, fake_payments, staff_client)
     member = _family_member_client(fam, "read")
     grant_id = None
     with system_session() as db:

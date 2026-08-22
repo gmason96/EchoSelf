@@ -45,7 +45,7 @@ def test_memorial_archive_stays_fully_accessible(client, fake_payments,
 
 @bereavement
 def test_storyteller_cannot_be_custodian(client, fake_payments):
-    fam, storyteller_id = buy_and_intake(client, fake_payments)
+    _fam, storyteller_id = buy_and_intake(client, fake_payments)
     r = client.post("/api/family/memorial",
                     json={"custodian_person_id": storyteller_id})
     assert r.status_code == 409
