@@ -120,3 +120,10 @@ scheduling machinery.
 send while OFF and cannot cold-contact the parent even when ON · burn
 2.3M/4.6M · key decision: session-1 reminders relay through the buyer, per
 the kit's completion doctrine · next: M5 interview pipeline + call sim.
+
+**M4 correction (SKEPTIC, post-gate):** the gate's "ruff clean" claim was
+FALSE — the verification chain piped ruff through `tail`, whose exit code
+masked 4 findings (no pipefail). The findings were cosmetic (quotes, import
+order, stale noqa) and are fixed, but the failure mode is exactly why the
+DoD requires a single `ci.sh` with `set -euo pipefail` rather than ad-hoc
+chains. Ledgered as L-010.

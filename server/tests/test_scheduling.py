@@ -3,9 +3,9 @@ reminder ladder behind its default-OFF flag."""
 
 import os
 from datetime import UTC, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 import pytest
-from zoneinfo import ZoneInfo
 
 from continuity.domain import statemachine as sm
 from continuity.providers import registry
@@ -36,7 +36,7 @@ def test_schedule_guard_requires_future_aware_time():
     with pytest.raises(sm.IllegalTransition, match="future"):
         sm.check_transition(sm.HANDOFF_CONFIRMED, sm.SCHEDULED,
                             scheduled_for=past, tz="America/Chicago")
-    naive = datetime.now() + timedelta(days=1)  # noqa: DTZ005
+    naive = datetime.now() + timedelta(days=1)
     with pytest.raises(sm.IllegalTransition, match="tz-aware"):
         sm.check_transition(sm.HANDOFF_CONFIRMED, sm.SCHEDULED,
                             scheduled_for=naive.replace(tzinfo=None),
@@ -196,6 +196,7 @@ def test_admin_cannot_force_illegal_jump(client, fake_payments, staff_client):
 
 def test_transitions_are_audited(client, fake_payments):
     from sqlalchemy import select
+
     from continuity.db import system_session
     from continuity.models import InterviewTransition
     _schedule_first(client, fake_payments)

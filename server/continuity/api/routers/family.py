@@ -94,7 +94,7 @@ class ScheduleIn(BaseModel):
     time: str = Field(pattern=r"^\d{2}:\d{2}$")
 
 
-def _get_interview(ctx: Ctx, interview_id: str) -> "Interview":
+def _get_interview(ctx: Ctx, interview_id: str) -> Interview:
     from uuid import UUID
     try:
         iid = UUID(interview_id)

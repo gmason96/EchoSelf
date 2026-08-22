@@ -14,3 +14,4 @@ Status: OPEN → FIXED(commit) → REGRESSION-TESTED(test id).
 | L-007 | ADVERSARY@M2 | infra | CREATE ROLE inside migration would half-apply RLS on clusters without CREATEROLE | FIXED → guard in 0007 + db_bootstrap.sql |
 | L-008 | test-run@M3 | rls | RLS policy relied on AND short-circuit; unscoped queries crashed on ''::uuid cast | REGRESSION-TESTED: NULLIF policies + test_unscoped_session_sees_nothing |
 | L-009 | test-run@M3 | session-safety | RLS GUC listener re-entered Session during connection provisioning | REGRESSION-TESTED: whole suite exercises listener on every transaction |
+| L-010 | SKEPTIC@M4 | verification | Gate ran `ruff \| tail` without pipefail — exit status masked, false green reported | REGRESSION-TESTED: ci.sh uses set -euo pipefail; decoy drill proves red propagates |
