@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     admin_database_url: str = "postgresql+psycopg://continuity:continuity@127.0.0.1:5432/continuity"
 
     # Cookies / tokens
-    secret_key: str = "dev-only-secret-rotate-me"
+    secret_key: str = "dev-only-secret-rotate-me"  # noqa: S105 — dev default; prod env overrides
     session_ttl_seconds: int = 60 * 60 * 24 * 14
     magic_link_ttl_seconds: int = 60 * 30
 

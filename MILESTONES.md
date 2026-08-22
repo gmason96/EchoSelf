@@ -62,3 +62,32 @@ triggers, schema-parity + SM-mirror gates, pnpm workspace + @continuity/core,
 terraform (fmt-validated) + prod compose · seats caught role-in-migration and
 tz drift pre-merge · burn 0.6M/1.8M · key decision: consent gate lives in the
 DATABASE, not just the service layer · next: M3 identity/tenancy/commerce.
+
+## M3 — Identity, tenancy, commerce — PASSED
+- **ARCHITECT:** provider seams carry real logic (fake payments does true
+  HMAC verification, not a mock's nod); auth pins (person, family, role) into
+  the signed cookie per the M2 finding. One buyer flow end-to-end, no
+  parallel "test path".
+- **ADVERSARY:** broke it three times before it stopped breaking: (1) RLS
+  policies crashed unscoped queries — Postgres does NOT short-circuit AND, so
+  ''::uuid casts fired (L-008, NULLIF fix); (2) the GUC listener re-entered
+  the Session mid-provisioning (L-009); (3) staff/buyer cookie-jar sharing in
+  tests silently swapped principals — caught because refund tests failed
+  loudly. Divergent webhook replay, forged signatures, PAN-shaped payloads,
+  hostile-family writes: all refused with tests to hold the line.
+- **THE DAUGHTER:** the welcome email restates exactly what she was sold
+  (48h/7-day/refund-before-2) before asking for anything — trust before
+  extraction, per L-005 (full UI fix lands at M6).
+- **THE MOTHER:** nothing dials her yet; her guardrails (consent, handoff)
+  are M4/M5 gates.
+- **THE SKEPTIC:** re-ran: 23/23 tests vs real migrated Postgres, ruff clean,
+  mypy clean (33 files), SM mirror in sync. Verified the tenancy proof is
+  three-layer (API cookie / service hostile-id / DB RLS) not one. L-001..L-004
+  closed with named regression tests; L-004 held PARTIAL until M8 secrets audit.
+- **THE STEWARD:** cumulative ≈1.6M vs 3.4M planned through M3. Green.
+
+**Report:** shipped providers + auth + commerce + API + 23-test proof suite ·
+seats caught two real infra bugs (RLS short-circuit, session re-entry) that
+would have been production incidents · burn 1.6M/3.4M · key decision: refund
+amounts computed ONLY by policy code — staff cannot type a number · next: M4
+scheduling machinery.

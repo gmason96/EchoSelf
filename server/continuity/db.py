@@ -12,7 +12,7 @@ import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
 
-from sqlalchemy import create_engine, event, text
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
 
 from .config import settings
@@ -43,15 +43,17 @@ def _on_connect(dbapi_conn, _record):  # pragma: no cover - driver-level
 
 
 @event.listens_for(Session, "after_begin")
-def _apply_rls(session: Session, _transaction, _connection) -> None:
+def _apply_rls(session: Session, _transaction, connection) -> None:
     rls = session.info.get("rls")
     if not rls:
         return
     family_id, is_staff = rls
-    session.execute(
-        text("SELECT set_config('app.family_id', :fid, true), "
-             "set_config('app.is_staff', :staff, true)"),
-        {"fid": str(family_id) if family_id else "", "staff": "on" if is_staff else "off"},
+    # Direct on the Connection: the Session is mid-provisioning here and
+    # session.execute() would re-enter it.
+    connection.exec_driver_sql(
+        "SELECT set_config('app.family_id', %s, true), "
+        "set_config('app.is_staff', %s, true)",
+        (str(family_id) if family_id else "", "on" if is_staff else "off"),
     )
 
 

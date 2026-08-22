@@ -19,9 +19,10 @@ APPEND_ONLY = {"consent_events", "audit_log", "interview_transitions"}
 revision = "0007_rls"
 down_revision = "0006_memorial_deletion"
 
+# NULLIF guards the cast: Postgres does NOT short-circuit AND, so a bare
+# ''::uuid comparison would error on every unscoped query.
 MATCH = ("(current_setting('app.is_staff', true) = 'on' OR "
-         "(current_setting('app.family_id', true) <> '' AND "
-         "family_id = current_setting('app.family_id', true)::uuid))")
+         "family_id = NULLIF(current_setting('app.family_id', true), '')::uuid)")
 
 
 def upgrade() -> None:
@@ -43,11 +44,9 @@ def upgrade() -> None:
     ALTER TABLE families ENABLE ROW LEVEL SECURITY;
     CREATE POLICY family_self ON families
         USING (current_setting('app.is_staff', true) = 'on' OR
-               (current_setting('app.family_id', true) <> '' AND
-                id = current_setting('app.family_id', true)::uuid))
+               id = NULLIF(current_setting('app.family_id', true), '')::uuid)
         WITH CHECK (current_setting('app.is_staff', true) = 'on' OR
-               (current_setting('app.family_id', true) <> '' AND
-                id = current_setting('app.family_id', true)::uuid));
+               id = NULLIF(current_setting('app.family_id', true), '')::uuid);
     """)
     for t in TENANT_TABLES:
         op.execute(f"ALTER TABLE {t} ENABLE ROW LEVEL SECURITY;")

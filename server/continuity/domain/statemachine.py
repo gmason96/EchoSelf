@@ -7,7 +7,7 @@ raise IllegalTransition; guards run before any write.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
 # States
@@ -47,7 +47,7 @@ ALLOWED: dict[str, frozenset[str]] = {
 }
 
 
-class IllegalTransition(Exception):
+class IllegalTransition(Exception):  # noqa: N818 — domain term of art
     def __init__(self, from_state: str, to_state: str, why: str = "") -> None:
         self.from_state, self.to_state, self.why = from_state, to_state, why
         super().__init__(f"illegal transition {from_state} -> {to_state}: {why or 'not allowed'}")
@@ -73,7 +73,7 @@ def check_transition(
         raise IllegalTransition(from_state, to_state, "unknown state")
     if not can_transition(from_state, to_state):
         raise IllegalTransition(from_state, to_state)
-    now = now or datetime.now(timezone.utc)
+    now = now or datetime.now(UTC)
 
     if to_state == SCHEDULED:
         if scheduled_for is None or scheduled_for.tzinfo is None:

@@ -5,10 +5,12 @@ Status: OPEN → FIXED(commit) → REGRESSION-TESTED(test id).
 
 | ID | Found by | Class | Defect | Status |
 |---|---|---|---|---|
-| L-001 | ADVERSARY@M0 | authz | Legacy `/api/intake` accepts fabricated intakes for any Stripe session id — no purchase↔intake linkage proof | OPEN → M3 |
-| L-002 | ADVERSARY@M0 | abuse | Legacy `/api/event` unbounded/unauthenticated — spam + storage exhaustion vector | OPEN → M3 |
-| L-003 | ADVERSARY@M0 | idempotency | Legacy webhook relies solely on `ON CONFLICT`; replay of a *modified* payload with same session id silently ignored rather than flagged | OPEN → M3 |
-| L-004 | ADVERSARY@M0 | secrets | `.env` secrets with no rotation/scoping story; webhook secret optional-empty default | OPEN → M3 |
+| L-001 | ADVERSARY@M0 | authz | Legacy `/api/intake` accepts fabricated intakes for any Stripe session id — no purchase↔intake linkage proof | REGRESSION-TESTED: test_intake_requires_buyer_auth, test_double_intake_conflicts, magic-link pinning in test_tenancy |
+| L-002 | ADVERSARY@M0 | abuse | Legacy `/api/event` unbounded/unauthenticated — spam + storage exhaustion vector | REGRESSION-TESTED: typed FunnelIn + rate limits (test_auth_rate_limit_engages) |
+| L-003 | ADVERSARY@M0 | idempotency | Legacy webhook relies solely on `ON CONFLICT`; replay of a *modified* payload with same session id silently ignored rather than flagged | REGRESSION-TESTED: test_divergent_replay_is_flagged_not_processed |
+| L-004 | ADVERSARY@M0 | secrets | `.env` secrets with no rotation/scoping story; webhook secret optional-empty default | PARTIAL: fake provider verifies HMAC always (test_bad_webhook_signature_rejected); secrets hygiene audit → M8 |
 | L-005 | THE DAUGHTER@M0 | trust-UX | Post-purchase intake demands mother's phone number before any trust sequence | OPEN → M6 |
 | L-006 | parity-gate@M2 | schema-drift | ORM created_at lacked timezone=True; audit_log.id Integer vs bigserial | FIXED → regression = check_schema_parity.py in ci.sh |
 | L-007 | ADVERSARY@M2 | infra | CREATE ROLE inside migration would half-apply RLS on clusters without CREATEROLE | FIXED → guard in 0007 + db_bootstrap.sql |
+| L-008 | test-run@M3 | rls | RLS policy relied on AND short-circuit; unscoped queries crashed on ''::uuid cast | REGRESSION-TESTED: NULLIF policies + test_unscoped_session_sees_nothing |
+| L-009 | test-run@M3 | session-safety | RLS GUC listener re-entered Session during connection provisioning | REGRESSION-TESTED: whole suite exercises listener on every transaction |
