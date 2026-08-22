@@ -103,10 +103,10 @@ function NextCall({ data, name }: { data: Overview; name: string }) {
   return (
     <div className="schedule-card">
       <p className="who">The next conversation · session {next.n}</p>
-      <p className="when">{name} &amp; her interviewer</p>
+      <p className="when">{name} &amp; the interviewer</p>
       <p className="when">{scheduleCardDate(next.scheduled_for, next.timezone)}</p>
       <p className="soft small" style={{ marginTop: 10 }}>
-        her time · an ordinary phone call · nothing to prepare
+        their time · an ordinary phone call · nothing to prepare
       </p>
     </div>
   );
