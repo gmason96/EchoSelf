@@ -89,3 +89,16 @@ def test_tenant_tables_list_is_complete():
 def test_sweep_order_covers_every_tenant_table():
     from continuity.models import SWEEP_ORDER, TENANT_TABLES
     assert set(SWEEP_ORDER) == set(TENANT_TABLES)
+
+
+def test_prod_app_has_no_test_routes(monkeypatch):
+    from continuity.config import settings
+    monkeypatch.setenv("CONTINUITY_ENV", "prod")
+    settings.cache_clear()
+    try:
+        from continuity.api.app import create_app
+        schema = create_app().openapi()
+        assert not any(p.startswith("/api/test") for p in schema["paths"])
+    finally:
+        monkeypatch.setenv("CONTINUITY_ENV", "test")
+        settings.cache_clear()

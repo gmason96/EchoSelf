@@ -170,12 +170,14 @@ function HandoffBlock({ data, qc }: { data: Overview; qc: ReturnType<typeof useQ
             .then(invalidate)
             .catch((ex) => setErr(ex.message));
         }} style={{ maxWidth: 320 }}>
-          <label>Date</label>
-          <input type="date" value={when.date} required
-                 onChange={(e) => setWhen({ ...when, date: e.target.value })} />
-          <label>Time (their clock)</label>
-          <input type="time" value={when.time} required
-                 onChange={(e) => setWhen({ ...when, time: e.target.value })} />
+          <label>Date
+            <input type="date" value={when.date} required
+                   onChange={(e) => setWhen({ ...when, date: e.target.value })} />
+          </label>
+          <label>Time (their clock)
+            <input type="time" value={when.time} required
+                   onChange={(e) => setWhen({ ...when, time: e.target.value })} />
+          </label>
           <button style={{ marginTop: 16 }}>Set the call</button>
           {err && <p className="error">{err}</p>}
         </form>
@@ -236,12 +238,12 @@ function FamilyTools({ memorial, name }: { memorial: boolean; name: string }) {
           .then(() => setShared(`${share.name} can now visit the archive.`));
       }} style={{ maxWidth: 460 }}>
         <label>Invite a family member</label>
-        <input placeholder="Name" value={share.name} required
+        <input placeholder="Name" aria-label="Family member name" value={share.name} required
                onChange={(e) => setShare({ ...share, name: e.target.value })} />
-        <input placeholder="Email" type="email" value={share.email} required
+        <input placeholder="Email" aria-label="Family member email" type="email" value={share.email} required
                style={{ marginTop: 8 }}
                onChange={(e) => setShare({ ...share, email: e.target.value })} />
-        <select value={share.scope} style={{ marginTop: 8 }}
+        <select value={share.scope} aria-label="Access level" style={{ marginTop: 8 }}
                 onChange={(e) => setShare({ ...share, scope: e.target.value })}>
           <option value="listen">Can listen to the stories</option>
           <option value="read">Can listen and read transcripts</option>
@@ -333,7 +335,7 @@ function DeleteControls() {
     <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
       <span>This erases every recording, for everyone, in 7 days, forever.
       Type <b>erase</b> to continue:</span>
-      <input style={{ width: 90 }} value={typed}
+      <input style={{ width: 90 }} aria-label="Type erase to confirm" value={typed}
              onChange={(e) => setTyped(e.target.value)} />
       <button className="danger" disabled={typed !== "erase"}
               onClick={() => api.requestDeletion().then((r) => {

@@ -8,7 +8,7 @@ Status: OPEN → FIXED(commit) → REGRESSION-TESTED(test id).
 | L-001 | ADVERSARY@M0 | authz | Legacy `/api/intake` accepts fabricated intakes for any Stripe session id — no purchase↔intake linkage proof | REGRESSION-TESTED: test_intake_requires_buyer_auth, test_double_intake_conflicts, magic-link pinning in test_tenancy |
 | L-002 | ADVERSARY@M0 | abuse | Legacy `/api/event` unbounded/unauthenticated — spam + storage exhaustion vector | REGRESSION-TESTED: typed FunnelIn + rate limits (test_auth_rate_limit_engages) |
 | L-003 | ADVERSARY@M0 | idempotency | Legacy webhook relies solely on `ON CONFLICT`; replay of a *modified* payload with same session id silently ignored rather than flagged | REGRESSION-TESTED: test_divergent_replay_is_flagged_not_processed |
-| L-004 | ADVERSARY@M0 | secrets | `.env` secrets with no rotation/scoping story; webhook secret optional-empty default | PARTIAL: fake provider verifies HMAC always (test_bad_webhook_signature_rejected); secrets hygiene audit → M8 |
+| L-004 | ADVERSARY@M0 | secrets | `.env` secrets with no rotation/scoping story; webhook secret optional-empty default | CLOSED@M8: SECURITY.md secrets section + ci.sh audit secret-grep + rotation story documented |
 | L-005 | THE DAUGHTER@M0 | trust-UX | Post-purchase intake demands mother's phone number before any trust sequence | OPEN → M6 |
 | L-006 | parity-gate@M2 | schema-drift | ORM created_at lacked timezone=True; audit_log.id Integer vs bigserial | FIXED → regression = check_schema_parity.py in ci.sh |
 | L-007 | ADVERSARY@M2 | infra | CREATE ROLE inside migration would half-apply RLS on clusters without CREATEROLE | FIXED → guard in 0007 + db_bootstrap.sql |
@@ -19,3 +19,6 @@ Status: OPEN → FIXED(commit) → REGRESSION-TESTED(test id).
 | L-012 | ADVERSARY@M5 | consent | Substring consent matching read "I don't know" as the word no | REGRESSION-TESTED: test_ambiguous_consent_twice_is_not_consent |
 | L-013 | ADVERSARY@M6 | auth | Signed session cookie outlived its deleted family — zombie 200s on tombstone | REGRESSION-TESTED: test_executed_sweep... asserts post-sweep 401 |
 | L-014 | test-run@M6 | deletion | Sweep deleted parent tables before children (FK violation) — deletion promise unexecutable | REGRESSION-TESTED: test_executed_sweep_leaves_zero_tenant_rows_and_empty_store |
+| L-015 | E2E@M8 | auth-ux | Duplicate redeem POST (StrictMode double-effect; same class as mail-scanner prefetch) burned single-use magic links — real buyers would see 'link expired' | REGRESSION-TESTED: golden E2E + useRef guard in Welcome.tsx |
+| L-016 | E2E+axe@M8 | a11y | Form labels not associated with inputs on Welcome/Archive/Admin — screen readers got naked fields | REGRESSION-TESTED: axe suite (WCAG AA) green on all surfaces |
+| L-017 | load@M8 | performance | Phase-locked 1Hz load bursts produced 420ms p95 (steady-state is 15-38ms) — single instance has limited burst absorption | NOTED: GO_NO_GO risk register; k6-style burst profile is a post-launch follow-up |

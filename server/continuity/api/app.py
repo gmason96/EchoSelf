@@ -22,6 +22,11 @@ def create_app() -> FastAPI:
 
     for r in (public.router, authr.router, family.router, archiver.router, admin.router):
         app.include_router(r)
+    if settings().env == "test":
+        # Test-only surface for the E2E harness; a regression test proves a
+        # non-test app has zero /api/test routes.
+        from .routers import testonly
+        app.include_router(testonly.router)
 
     @app.get("/healthz", include_in_schema=False)
     def healthz() -> dict[str, str]:

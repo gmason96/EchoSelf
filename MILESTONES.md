@@ -205,3 +205,31 @@ memorial state, vow footer) · seats killed sweep-order and zombie-session
 bugs · burn 4.9M/8.0M · key decision: deletion executes as a self-verifying
 sweep that fails loudly rather than reporting success on a partial erase ·
 next: M7 ops console endpoints + trust wiring.
+
+## M8 — Hardening — PASSED (single-command gauntlet green)
+- **ARCHITECT:** ./ci.sh is the only verification path (set -euo pipefail —
+  the L-010 lesson institutionalized); every DoD line maps to a subcommand.
+- **ADVERSARY:** the decoy drill is the crown jewel: planting a consent-bypass
+  defect turns the suite RED (9 tests fail), reverting turns it green — the
+  harness fails closed, proven, not claimed. Chaos: Postgres killed
+  mid-write with -m immediate under a write storm → zero partial rows;
+  120-replay webhook storm → one paid order. Audits driven to CLEAN (no
+  waivers): react-router 6→7.18 for two CVEs, five Python packages upgraded.
+- **THE DAUGHTER & THE MOTHER (via axe):** every surface passes WCAG 2.1 AA;
+  18px floor everywhere, 20px verified on the story page; E2E found two REAL
+  user-facing bugs the unit suite couldn't: unassociated form labels (L-016)
+  and the burned-magic-link double-redeem (L-015 — the 'link expired' page a
+  real daughter would have hit).
+- **THE SKEPTIC:** ran ./ci.sh all end-to-end: lint(4 linters) → drift(3
+  generated artifacts) → migrate drill → 86 tests → decoy → 6 E2E → 3 axe →
+  load(50rps, p95 19/38ms) → audits clean → obs → backup(checksummed) →
+  chaos. One honest asterisk: load numbers are steady-state; phase-locked
+  bursts hit 420ms p95 (L-017, risk register).
+- **THE STEWARD:** cumulative ≈7.6M vs 11.0M planned through M8; M8 itself
+  ~2.2M vs 2.0M (overrun absorbed by earlier surpluses; reserve intact).
+
+**Report:** shipped ci.sh gauntlet, Playwright E2E+axe suites, chaos/backup/
+load/decoy drills, SECURITY.md (OWASP pass, audits clean, nothing waived) ·
+E2E caught two real user-facing bugs unit tests missed · burn 7.6M/11.0M ·
+key decision: dependency CVEs remediated by upgrade rather than waived ·
+next: M9 compliance pack.

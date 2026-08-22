@@ -24,7 +24,8 @@ _admin_engine = None
 def engine():
     global _engine
     if _engine is None:
-        _engine = create_engine(settings().database_url, pool_pre_ping=True, pool_size=10)
+        _engine = create_engine(settings().database_url, pool_pre_ping=True,
+                                pool_size=20, max_overflow=30)
         event.listen(_engine, "connect", _on_connect)
     return _engine
 

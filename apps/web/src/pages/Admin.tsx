@@ -43,10 +43,12 @@ function Login({ onOk }: { onOk: () => void }) {
         e.preventDefault();
         api.staffLogin(email, pw).then(onOk).catch(() => setErr("No."));
       }}>
-        <label>Email</label>
-        <input value={email} onChange={(e) => setEmail(e.target.value)} />
-        <label>Passphrase</label>
-        <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} />
+        <label>Email
+          <input value={email} onChange={(e) => setEmail(e.target.value)} />
+        </label>
+        <label>Passphrase
+          <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} />
+        </label>
         <button style={{ marginTop: 16 }}>Sign in</button>
         {err && <p className="error">{err}</p>}
       </form>
@@ -171,7 +173,8 @@ function Stat({ label, value, ok, big }: { label: string; value: string;
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div style={{ display: "flex", gap: 12, alignItems: "center",
+    <div className="qa-row"
+         style={{ display: "flex", gap: 12, alignItems: "center",
                   padding: "8px 0", borderBottom: "1px solid var(--line)" }}>
       <span style={{ flex: 1 }} className="small">{label}</span>
       {children}

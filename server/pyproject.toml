@@ -37,7 +37,7 @@ target-version = "py311"
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "S", "N", "RUF"]
 ignore = ["S101"]  # asserts allowed in tests; bandit-style rules kept elsewhere
-per-file-ignores = { "tests/*" = ["S", "E501"], "alembic/*" = ["E501"] }
+per-file-ignores = { "tests/*" = ["S", "E501"], "alembic/*" = ["E501"], "scripts/*" = ["S", "E402", "E501"] }
 
 [tool.ruff.lint.flake8-bugbear]
 # FastAPI's dependency idiom is a call in a default — that's the framework.

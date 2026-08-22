@@ -1,5 +1,5 @@
 import { api } from "@continuity/api";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 /* Post-purchase welcome. Trust sequence by design (ledger L-005):
@@ -16,8 +16,12 @@ export default function Welcome() {
     hearing_notes: "", topics_avoid: "", wish_asked: "",
   });
 
+  // Single-use links must be redeemed exactly once: StrictMode double-runs
+  // effects in dev, and a duplicate POST would burn the token (ledger L-015).
+  const redeemed = useRef(false);
   useEffect(() => {
-    if (!token) return;
+    if (!token || redeemed.current) return;
+    redeemed.current = true;
     api.redeem(token).then(() => setPhase("promise")).catch(() => setPhase("bad"));
   }, [token]);
 
@@ -75,26 +79,32 @@ export default function Welcome() {
       <h2>Tell us about your parent</h2>
       <p className="soft">So the first conversation lands the way it should.</p>
       <form onSubmit={submit}>
-        <label>Their name <span className="hint">and what they like to be called</span></label>
-        <input value={f.name} onChange={set("name")} required />
+        <label>Their name <span className="hint">and what they like to be called</span>
+          <input value={f.name} onChange={set("name")} required />
+        </label>
         <input placeholder="Goes by… (optional)" value={f.preferred_name}
                onChange={set("preferred_name")} style={{ marginTop: 8 }} />
-        <label>Their phone number</label>
-        <input value={f.phone} onChange={set("phone")} required />
-        <label>Their timezone</label>
-        <select value={f.timezone} onChange={set("timezone")}>
-          {["America/New_York", "America/Chicago", "America/Denver",
-            "America/Phoenix", "America/Los_Angeles", "America/Anchorage",
-            "Pacific/Honolulu"].map((z) => <option key={z}>{z}</option>)}
-        </select>
+        <label>Their phone number
+          <input value={f.phone} onChange={set("phone")} required />
+        </label>
+        <label>Their timezone
+          <select value={f.timezone} onChange={set("timezone")}>
+            {["America/New_York", "America/Chicago", "America/Denver",
+              "America/Phoenix", "America/Los_Angeles", "America/Anchorage",
+              "Pacific/Honolulu"].map((z) => <option key={z}>{z}</option>)}
+          </select>
+        </label>
         <label>Three things you wish you'd asked them
-          <span className="hint"> — we'll make sure they get asked.</span></label>
-        <textarea value={f.wish_asked} onChange={set("wish_asked")} required />
+          <span className="hint"> — we'll make sure they get asked.</span>
+          <textarea value={f.wish_asked} onChange={set("wish_asked")} required />
+        </label>
         <label>Anything to steer around
-          <span className="hint"> — losses, estrangements, topics to leave be. Respected completely.</span></label>
-        <textarea value={f.topics_avoid} onChange={set("topics_avoid")} />
-        <label>Hearing, health, or phone notes</label>
-        <textarea value={f.hearing_notes} onChange={set("hearing_notes")} />
+          <span className="hint"> — losses, estrangements, topics to leave be. Respected completely.</span>
+          <textarea value={f.topics_avoid} onChange={set("topics_avoid")} />
+        </label>
+        <label>Hearing, health, or phone notes
+          <textarea value={f.hearing_notes} onChange={set("hearing_notes")} />
+        </label>
         <button style={{ marginTop: 24 }}>Send — we take it from here</button>
         {err && <p className="error">{err}</p>}
       </form>

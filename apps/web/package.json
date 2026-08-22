@@ -16,9 +16,11 @@
     "@tanstack/react-query": "^5.50",
     "react": "^18.3",
     "react-dom": "^18.3",
-    "react-router-dom": "^6.24"
+    "react-router-dom": "^7.18.2"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
+    "@playwright/test": "~1.49.1",
     "@types/react": "^18.3",
     "@types/react-dom": "^18.3",
     "@vitejs/plugin-react": "^4.3",
