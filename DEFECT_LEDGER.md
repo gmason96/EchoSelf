@@ -17,3 +17,5 @@ Status: OPEN → FIXED(commit) → REGRESSION-TESTED(test id).
 | L-010 | SKEPTIC@M4 | verification | Gate ran `ruff \| tail` without pipefail — exit status masked, false green reported | REGRESSION-TESTED: ci.sh uses set -euo pipefail; decoy drill proves red propagates |
 | L-011 | ADVERSARY@M5 | consent | Revocation span pointed at the revoke request, not the content; request text naming the secret survived redaction | REGRESSION-TESTED: test_golden_path_full_pipeline (June gone from text+audio) |
 | L-012 | ADVERSARY@M5 | consent | Substring consent matching read "I don't know" as the word no | REGRESSION-TESTED: test_ambiguous_consent_twice_is_not_consent |
+| L-013 | ADVERSARY@M6 | auth | Signed session cookie outlived its deleted family — zombie 200s on tombstone | REGRESSION-TESTED: test_executed_sweep... asserts post-sweep 401 |
+| L-014 | test-run@M6 | deletion | Sweep deleted parent tables before children (FK violation) — deletion promise unexecutable | REGRESSION-TESTED: test_executed_sweep_leaves_zero_tenant_rows_and_empty_store |

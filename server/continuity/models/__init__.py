@@ -27,3 +27,13 @@ TENANT_TABLES: tuple[str, ...] = (
     "calls", "consent_events", "recordings", "transcripts", "redactions",
     "stories", "artifacts", "memorial_records", "deletion_requests", "audit_log",
 )
+
+# Child-first order for the deletion sweep (FK-safe). Must contain exactly
+# the TENANT_TABLES — asserted by test_tenant_tables_list_is_complete.
+SWEEP_ORDER: tuple[str, ...] = (
+    "audit_log", "memorial_records", "artifacts", "stories", "redactions",
+    "transcripts", "recordings", "consent_events", "calls", "reminders",
+    "interview_transitions", "interviews", "share_grants",
+    "custody_subscriptions", "refunds", "orders", "magic_links",
+    "deletion_requests", "people",
+)

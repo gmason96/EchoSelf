@@ -1,0 +1,30 @@
+{
+  "name": "@continuity/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "lint": "eslint src",
+    "test": "echo 'covered by Playwright E2E (M8)'",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@continuity/api": "workspace:*",
+    "@continuity/core": "workspace:*",
+    "@tanstack/react-query": "^5.50",
+    "react": "^18.3",
+    "react-dom": "^18.3",
+    "react-router-dom": "^6.24"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3",
+    "@types/react-dom": "^18.3",
+    "@vitejs/plugin-react": "^4.3",
+    "eslint": "^9",
+    "typescript": "^5.5",
+    "typescript-eslint": "^8",
+    "vite": "^5.3"
+  }
+}

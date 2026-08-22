@@ -1,0 +1,36 @@
+/* DESIGN_SYSTEM.md tokens — the ONLY color/type source (lint-enforced). */
+:root {
+  --paper: #faf6f0;
+  --ink: #2b2320;
+  --soft: #6b5d55;
+  --line: #e6ddd2;
+  --accent: #8a4b2d;
+  --accent-deep: #6e3a21;
+  --leaf: #4a5d43;
+  --claret: #7b2d26;
+  --gold: #b08d57;
+
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans: system-ui, -apple-system, sans-serif;
+
+  --fs-sm: 0.875rem;
+  --fs-body: 1.125rem;     /* 18px floor, everywhere */
+  --fs-body-lg: 1.25rem;   /* storyteller surfaces: 20px floor */
+  --fs-h3: 1.375rem;
+  --fs-h2: 1.75rem;
+  --fs-h1: 2.25rem;
+  --fs-display: 3rem;
+
+  --space: 8px;
+  --radius: 6px;
+  --radius-card: 10px;
+  --shadow: 0 1px 3px rgb(43 35 32 / 0.08);
+  --measure: 68ch;
+  --measure-emotional: 42ch;
+}
+
+/* Memorial state: commerce chrome gone, accent muted (set on <body>). */
+body.memorial {
+  --accent: #6b5d55;
+  --accent-deep: #2b2320;
+}

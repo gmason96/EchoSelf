@@ -84,3 +84,8 @@ def test_tenant_tables_list_is_complete():
     with_family = {t.name for t in Base.metadata.tables.values()
                    if "family_id" in t.columns and t.name != "families"}
     assert with_family == set(TENANT_TABLES)
+
+
+def test_sweep_order_covers_every_tenant_table():
+    from continuity.models import SWEEP_ORDER, TENANT_TABLES
+    assert set(SWEEP_ORDER) == set(TENANT_TABLES)

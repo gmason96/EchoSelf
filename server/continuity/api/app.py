@@ -8,7 +8,7 @@ from ..config import settings
 from ..db import engine
 from ..obs import RequestObsMiddleware, configure_logging, metrics_response, try_enable_otel
 from .ratelimit import RateLimitMiddleware
-from .routers import admin, authr, family, public
+from .routers import admin, archiver, authr, family, public
 
 
 def create_app() -> FastAPI:
@@ -20,7 +20,7 @@ def create_app() -> FastAPI:
     if settings().otel_enabled:
         try_enable_otel(app)
 
-    for r in (public.router, authr.router, family.router, admin.router):
+    for r in (public.router, authr.router, family.router, archiver.router, admin.router):
         app.include_router(r)
 
     @app.get("/healthz", include_in_schema=False)

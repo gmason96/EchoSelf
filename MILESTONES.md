@@ -164,3 +164,44 @@ new tests incl. all MOTHER failure modes · seats caught a secret-leaking
 redaction bug before any family could be hurt by it · burn 3.4M/6.4M · key
 decision: robot honesty comes BEFORE consent · next: M6 archive + web app +
 bereavement path.
+
+## M6 — Archive, artifacts, bereavement, web app — PASSED
+- **ARCHITECT:** export is a code path with no denial branch (the anti-lock-in
+  promise is an ABSENCE, verified present); artifacts can only reach families
+  through the staff QA gate; the deletion sweep is owner-scoped, child-first,
+  self-verifying, and leaves a receipt.
+- **ADVERSARY:** three real bugs killed: (1) sweep violated FK order and
+  could not actually delete (SWEEP_ORDER + migration 0008 releasing the
+  receipt's person FK); (2) zombie sessions — a signed cookie outlived its
+  deleted family and kept returning 200 (deps now verify the person row
+  exists on every request, L-013); (3) export scraping bounded (6/min per
+  family, tested). Share-scope matrix probed at every rung: listen can't read
+  transcripts, read can't export, revoked grants die immediately.
+- **THE DAUGHTER (first pass):** the welcome flow restates the promise BEFORE
+  asking for her mother's phone number (L-005 closed); the memorial control
+  reads "Dorothy has died" — plain words, no euphemism — and the confirm copy
+  promises no commerce will ever face the family again. **Second pass (the
+  bereavement rule — reviewed twice):** memorial archive keeps full access,
+  export stays free, accent mutes, commerce chrome disappears, deletion locks
+  to a custodian she chooses; the "who has listened" ledger names a Continuity
+  reviewer as such rather than hiding staff access. Approved.
+- **THE MOTHER:** her surfaces default to 20px serif; the consent badge on
+  every story links her permission to the artifact; a story page is a book
+  page that plays — clicking a paragraph speaks it.
+- **THE SKEPTIC:** 79/79 backend tests green vs real Postgres; export bundle
+  content-verified (WAV magic, consent provenance inside, README pledging no
+  proprietary formats); sweep verified by counting rows as the OWNER, not
+  trusting the API; workspace lint+build green incl. no-hex-in-components
+  rule; OpenAPI schema (33 paths) generated and typechecked into the client.
+  Noted honestly: Admin.tsx references three /api/admin endpoints (scorecard,
+  qa-queues, consent-audit) that land in M7 — the page builds but is not yet
+  servable; M7 opens there.
+- **THE STEWARD:** cumulative ≈4.9M vs 8.0M planned through M6. Green.
+
+**Report:** shipped archive/export/sharing/bereavement/deletion services +
+routes + 21 tests, and the full web app (landing, trust-sequenced welcome,
+archive with letterpress schedule card, story page with audio-text sync,
+memorial state, vow footer) · seats killed sweep-order and zombie-session
+bugs · burn 4.9M/8.0M · key decision: deletion executes as a self-verifying
+sweep that fails loudly rather than reporting success on a partial erase ·
+next: M7 ops console endpoints + trust wiring.

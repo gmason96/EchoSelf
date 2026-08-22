@@ -34,12 +34,21 @@ def client_ip(request: Request) -> str:
             else (request.client.host if request.client else "unknown"))
 
 
+def _alive_or_401(db: Session, person_id) -> None:
+    """A signed cookie outliving its person (deleted family, revoked member)
+    must die at the door — the token is not the truth, the database is."""
+    from ..models import Person
+    if db.get(Person, person_id) is None:
+        raise HTTPException(401, "session no longer valid")
+
+
 def person_ctx(request: Request,
                continuity_session: str | None = Cookie(default=None)) -> Iterator[Ctx]:
     p = _principal(continuity_session)
     if p.kind != "person" or p.family_id is None:
         raise HTTPException(403, "person session required")
     with tenant_session(p.family_id) as db:
+        _alive_or_401(db, p.id)
         yield Ctx(db=db, principal=p, ip=client_ip(request))
 
 
@@ -49,6 +58,7 @@ def buyer_ctx(request: Request,
     if p.kind != "person" or p.role != "buyer" or p.family_id is None:
         raise HTTPException(403, "buyer role required")
     with tenant_session(p.family_id) as db:
+        _alive_or_401(db, p.id)
         yield Ctx(db=db, principal=p, ip=client_ip(request))
 
 

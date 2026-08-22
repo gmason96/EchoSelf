@@ -56,7 +56,7 @@ class DeletionRequest(Base):
     __tablename__ = "deletion_requests"
     id: Mapped[uuid.UUID] = uuid_pk()
     family_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("families.id"), index=True)
-    requested_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("people.id"))
+    requested_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("people.id"))
     requested_at: Mapped[datetime] = created_at_col()
     execute_after: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     executed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
