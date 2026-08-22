@@ -15,6 +15,65 @@
         "title": "ArtifactGenIn",
         "type": "object"
       },
+      "AuditQueryOut": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "actor_type": {
+            "title": "Actor Type",
+            "type": "string"
+          },
+          "at": {
+            "title": "At",
+            "type": "string"
+          },
+          "family": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Family"
+          },
+          "object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Object Id"
+          },
+          "object_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Object Type"
+          }
+        },
+        "required": [
+          "action",
+          "actor_type",
+          "object_type",
+          "object_id",
+          "family",
+          "at"
+        ],
+        "title": "AuditQueryOut",
+        "type": "object"
+      },
       "AuditRowOut": {
         "properties": {
           "action": {
@@ -89,6 +148,46 @@
         "title": "CheckoutOut",
         "type": "object"
       },
+      "ConsentRowOut": {
+        "properties": {
+          "at": {
+            "title": "At",
+            "type": "string"
+          },
+          "call_id": {
+            "title": "Call Id",
+            "type": "string"
+          },
+          "family": {
+            "title": "Family",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "words": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Words"
+          }
+        },
+        "required": [
+          "call_id",
+          "family",
+          "kind",
+          "words",
+          "at"
+        ],
+        "title": "ConsentRowOut",
+        "type": "object"
+      },
       "CustodyIn": {
         "properties": {
           "new_custodian_id": {
@@ -101,6 +200,46 @@
           "new_custodian_id"
         ],
         "title": "CustodyIn",
+        "type": "object"
+      },
+      "FlaggedCall": {
+        "properties": {
+          "disposition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disposition"
+          },
+          "family": {
+            "title": "Family",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "quality_flag": {
+            "title": "Quality Flag",
+            "type": "string"
+          },
+          "robot_suspicion": {
+            "title": "Robot Suspicion",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "family",
+          "robot_suspicion",
+          "quality_flag",
+          "disposition"
+        ],
+        "title": "FlaggedCall",
         "type": "object"
       },
       "FunnelIn": {
@@ -143,6 +282,29 @@
           "type"
         ],
         "title": "FunnelIn",
+        "type": "object"
+      },
+      "GateOut": {
+        "properties": {
+          "g1_demand": {
+            "title": "G1 Demand",
+            "type": "boolean"
+          },
+          "g2_completion": {
+            "title": "G2 Completion",
+            "type": "boolean"
+          },
+          "g3_momentum": {
+            "title": "G3 Momentum",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "g1_demand",
+          "g2_completion",
+          "g3_momentum"
+        ],
+        "title": "GateOut",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -424,6 +586,34 @@
         "title": "PersonOut",
         "type": "object"
       },
+      "QaArtifact": {
+        "properties": {
+          "family": {
+            "title": "Family",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "family",
+          "kind",
+          "status"
+        ],
+        "title": "QaArtifact",
+        "type": "object"
+      },
       "QaIn": {
         "properties": {
           "approve": {
@@ -433,6 +623,97 @@
           }
         },
         "title": "QaIn",
+        "type": "object"
+      },
+      "QaQueuesOut": {
+        "properties": {
+          "artifacts": {
+            "items": {
+              "$ref": "#/components/schemas/QaArtifact"
+            },
+            "title": "Artifacts",
+            "type": "array"
+          },
+          "flagged_calls": {
+            "items": {
+              "$ref": "#/components/schemas/FlaggedCall"
+            },
+            "title": "Flagged Calls",
+            "type": "array"
+          },
+          "stories": {
+            "items": {
+              "$ref": "#/components/schemas/QaStory"
+            },
+            "title": "Stories",
+            "type": "array"
+          },
+          "transcripts": {
+            "items": {
+              "$ref": "#/components/schemas/QaTranscript"
+            },
+            "title": "Transcripts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "transcripts",
+          "artifacts",
+          "stories",
+          "flagged_calls"
+        ],
+        "title": "QaQueuesOut",
+        "type": "object"
+      },
+      "QaStory": {
+        "properties": {
+          "family": {
+            "title": "Family",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "family",
+          "title",
+          "status"
+        ],
+        "title": "QaStory",
+        "type": "object"
+      },
+      "QaTranscript": {
+        "properties": {
+          "family": {
+            "title": "Family",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "family",
+          "status"
+        ],
+        "title": "QaTranscript",
         "type": "object"
       },
       "RedeemIn": {
@@ -526,6 +807,43 @@
           "time"
         ],
         "title": "ScheduleIn",
+        "type": "object"
+      },
+      "ScorecardOut": {
+        "properties": {
+          "families_intaken": {
+            "title": "Families Intaken",
+            "type": "integer"
+          },
+          "families_reached_session2": {
+            "title": "Families Reached Session2",
+            "type": "integer"
+          },
+          "gates": {
+            "$ref": "#/components/schemas/GateOut"
+          },
+          "purchases": {
+            "title": "Purchases",
+            "type": "integer"
+          },
+          "session1_completed": {
+            "title": "Session1 Completed",
+            "type": "integer"
+          },
+          "session1_completion_rate": {
+            "title": "Session1 Completion Rate",
+            "type": "number"
+          }
+        },
+        "required": [
+          "purchases",
+          "families_intaken",
+          "session1_completed",
+          "session1_completion_rate",
+          "families_reached_session2",
+          "gates"
+        ],
+        "title": "ScorecardOut",
         "type": "object"
       },
       "ShareIn": {
@@ -1063,6 +1381,129 @@
         ]
       }
     },
+    "/api/admin/audit-log": {
+      "get": {
+        "operationId": "audit_log_api_admin_audit_log_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "action",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Action"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "continuity_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Continuity Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AuditQueryOut"
+                  },
+                  "title": "Response Audit Log Api Admin Audit Log Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Audit Log",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/consent-audit": {
+      "get": {
+        "description": "Every consent moment in the system, newest first. This view exists so\na human can answer 'show me her yes' for any recording we hold.",
+        "operationId": "consent_audit_api_admin_consent_audit_get",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "continuity_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Continuity Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ConsentRowOut"
+                  },
+                  "title": "Response Consent Audit Api Admin Consent Audit Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Consent Audit",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/admin/interviews/transition": {
       "post": {
         "operationId": "admin_transition_api_admin_interviews_transition_post",
@@ -1117,6 +1558,55 @@
           }
         },
         "summary": "Admin Transition",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/qa-queues": {
+      "get": {
+        "operationId": "qa_queues_api_admin_qa_queues_get",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "continuity_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Continuity Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QaQueuesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Qa Queues",
         "tags": [
           "admin"
         ]
@@ -1225,6 +1715,56 @@
           }
         },
         "summary": "Reminders Tick",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/scorecard": {
+      "get": {
+        "description": "SCORECARD.md formulas, computed live. Completion rate front and\ncenter; yellow is red \u2014 thresholds live here, not in a human's memory.",
+        "operationId": "scorecard_api_admin_scorecard_get",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "continuity_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Continuity Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScorecardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Scorecard",
         "tags": [
           "admin"
         ]

@@ -102,9 +102,9 @@ def deliver(db: Session, artifact_id: uuid.UUID) -> Artifact:
         notify().send(OutboundMessage(
             channel="email", to=buyer.email, template="artifact_delivery",
             subject=f"{name} — a minute you're going to keep forever",
-            body=(f"The session is done, and there's a moment in it your whole "
-                  f"family will want to hear. It's waiting in your archive.\n\n"
-                  f"Play it for someone this week — it gets better shared.")))
+            body=("The session is done, and there's a moment in it your whole "
+                  "family will want to hear. It's waiting in your archive.\n\n"
+                  "Play it for someone this week — it gets better shared.")))
     art.status = "delivered"
     art.delivered_at = datetime.now(UTC)
     db.flush()

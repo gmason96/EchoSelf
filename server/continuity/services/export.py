@@ -16,7 +16,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..models import (
-    Call, ConsentEvent, Family, Interview, Person, Recording, Story, Transcript,
+    Call,
+    ConsentEvent,
+    Family,
+    Interview,
+    Person,
+    Recording,
+    Story,
+    Transcript,
 )
 from ..providers.registry import objectstore
 from . import audit

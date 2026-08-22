@@ -11,7 +11,13 @@ from sqlalchemy.orm import Session
 
 from ..domain import rbac
 from ..models import (
-    Call, Interview, Person, Recording, ShareGrant, Story, Transcript,
+    Call,
+    Interview,
+    Person,
+    Recording,
+    ShareGrant,
+    Story,
+    Transcript,
 )
 from ..providers.registry import objectstore
 from . import audit

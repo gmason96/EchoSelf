@@ -84,6 +84,7 @@ class QaIn(BaseModel):
 def transcript_qa(transcript_id: uuid.UUID, body: QaIn,
                   ctx: Ctx = Depends(staff_ctx)) -> dict[str, str]:
     from datetime import UTC, datetime
+
     from ...models import Transcript
     t = ctx.db.get(Transcript, transcript_id)
     if t is None or t.status != "qa_pending":
@@ -99,6 +100,7 @@ def transcript_qa(transcript_id: uuid.UUID, body: QaIn,
 def publish_story(story_id: uuid.UUID, body: QaIn,
                   ctx: Ctx = Depends(staff_ctx)) -> dict[str, str]:
     from datetime import UTC, datetime
+
     from ...models import Story
     s = ctx.db.get(Story, story_id)
     if s is None or s.status not in ("draft", "qa_pending"):
@@ -153,3 +155,167 @@ def artifact_deliver(artifact_id: uuid.UUID,
     except artifacts_svc.ArtifactError as exc:
         raise HTTPException(409, str(exc)) from None
     return {"status": art.status}
+
+
+# ── M7: ops console — scorecard, QA queues, consent ledger ─────────────
+
+class GateOut(BaseModel):
+    g1_demand: bool
+    g2_completion: bool
+    g3_momentum: bool
+
+
+class ScorecardOut(BaseModel):
+    purchases: int
+    families_intaken: int
+    session1_completed: int
+    session1_completion_rate: float
+    families_reached_session2: int
+    gates: GateOut
+
+
+@router.get("/scorecard", response_model=ScorecardOut)
+def scorecard(ctx: Ctx = Depends(staff_ctx)) -> ScorecardOut:
+    """SCORECARD.md formulas, computed live. Completion rate front and
+    center; yellow is red — thresholds live here, not in a human's memory."""
+    from sqlalchemy import func, select
+
+    from ...domain import statemachine as sm
+    from ...models import Interview, Order, Person
+    db = ctx.db
+    purchases = db.execute(select(func.count()).select_from(Order)
+                           .where(Order.status.in_(["paid", "partially_refunded"]))
+                           ).scalar() or 0
+    families = db.execute(select(func.count(func.distinct(Person.family_id)))
+                          .where(Person.role == "storyteller")).scalar() or 0
+    s1 = db.execute(select(func.count(func.distinct(Interview.family_id)))
+                    .where(Interview.n == 1,
+                           Interview.state == sm.COMPLETED)).scalar() or 0
+    s2 = db.execute(select(func.count(func.distinct(Interview.family_id)))
+                    .where(Interview.n == 2,
+                           Interview.state == sm.COMPLETED)).scalar() or 0
+    rate = (s1 / families) if families else 0.0
+    return ScorecardOut(
+        purchases=purchases, families_intaken=families, session1_completed=s1,
+        session1_completion_rate=round(rate, 3), families_reached_session2=s2,
+        gates=GateOut(g1_demand=purchases >= 5,
+                      g2_completion=families > 0 and rate >= 0.60,
+                      g3_momentum=s2 >= 3))
+
+
+class QaTranscript(BaseModel):
+    id: str
+    family: str
+    status: str
+
+
+class QaArtifact(BaseModel):
+    id: str
+    family: str
+    kind: str
+    status: str
+
+
+class QaStory(BaseModel):
+    id: str
+    family: str
+    title: str
+    status: str
+
+
+class FlaggedCall(BaseModel):
+    id: str
+    family: str
+    robot_suspicion: bool
+    quality_flag: str
+    disposition: str | None
+
+
+class QaQueuesOut(BaseModel):
+    transcripts: list[QaTranscript]
+    artifacts: list[QaArtifact]
+    stories: list[QaStory]
+    flagged_calls: list[FlaggedCall]
+
+
+@router.get("/qa-queues", response_model=QaQueuesOut)
+def qa_queues(ctx: Ctx = Depends(staff_ctx)) -> QaQueuesOut:
+    from sqlalchemy import or_, select
+
+    from ...models import Artifact, Call, Family, Story, Transcript
+    db = ctx.db
+    fam_names = {f.id: f.name for f in db.execute(select(Family)).scalars()}
+    transcripts = db.execute(select(Transcript).where(
+        Transcript.status == "qa_pending")).scalars().all()
+    artifacts = db.execute(select(Artifact).where(
+        Artifact.status.in_(["qa_pending", "approved"]))).scalars().all()
+    stories = db.execute(select(Story).where(
+        Story.status.in_(["draft", "qa_pending"]))).scalars().all()
+    flagged = db.execute(select(Call).where(or_(
+        Call.robot_suspicion.is_(True),
+        Call.quality_flag != "ok",
+        Call.disposition.in_(["declined_consent", "hangup_mid"])))).scalars().all()
+    name = lambda fid: fam_names.get(fid, "?")  # noqa: E731
+    return QaQueuesOut(
+        transcripts=[QaTranscript(id=str(t.id), family=name(t.family_id),
+                                  status=t.status) for t in transcripts],
+        artifacts=[QaArtifact(id=str(a.id), family=name(a.family_id),
+                              kind=a.kind, status=a.status) for a in artifacts],
+        stories=[QaStory(id=str(s.id), family=name(s.family_id),
+                         title=s.title, status=s.status) for s in stories],
+        flagged_calls=[FlaggedCall(id=str(c.id), family=name(c.family_id),
+                                   robot_suspicion=c.robot_suspicion,
+                                   quality_flag=c.quality_flag,
+                                   disposition=c.disposition) for c in flagged])
+
+
+class ConsentRowOut(BaseModel):
+    call_id: str
+    family: str
+    kind: str
+    words: str | None
+    at: str
+
+
+@router.get("/consent-audit", response_model=list[ConsentRowOut])
+def consent_audit(ctx: Ctx = Depends(staff_ctx)) -> list[ConsentRowOut]:
+    """Every consent moment in the system, newest first. This view exists so
+    a human can answer 'show me her yes' for any recording we hold."""
+    from sqlalchemy import select
+
+    from ...models import ConsentEvent, Family
+    db = ctx.db
+    fam_names = {f.id: f.name for f in db.execute(select(Family)).scalars()}
+    rows = db.execute(select(ConsentEvent).order_by(
+        ConsentEvent.created_at.desc()).limit(500)).scalars().all()
+    return [ConsentRowOut(call_id=str(r.call_id),
+                          family=fam_names.get(r.family_id, "?"),
+                          kind=r.kind, words=r.transcript_text,
+                          at=r.created_at.isoformat()) for r in rows]
+
+
+class AuditQueryOut(BaseModel):
+    action: str
+    actor_type: str
+    object_type: str | None
+    object_id: str | None
+    family: str | None
+    at: str
+
+
+@router.get("/audit-log", response_model=list[AuditQueryOut])
+def audit_log(action: str | None = None,
+              ctx: Ctx = Depends(staff_ctx)) -> list[AuditQueryOut]:
+    from sqlalchemy import select
+
+    from ...models import AuditLog, Family
+    db = ctx.db
+    fam_names = {f.id: f.name for f in db.execute(select(Family)).scalars()}
+    q = select(AuditLog).order_by(AuditLog.at.desc()).limit(500)
+    if action:
+        q = q.where(AuditLog.action == action)
+    rows = db.execute(q).scalars().all()
+    return [AuditQueryOut(action=r.action, actor_type=r.actor_type,
+                          object_type=r.object_type, object_id=r.object_id,
+                          family=fam_names.get(r.family_id) if r.family_id else None,
+                          at=r.at.isoformat()) for r in rows]

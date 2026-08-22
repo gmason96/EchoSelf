@@ -55,6 +55,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/audit-log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Audit Log */
+        get: operations["audit_log_api_admin_audit_log_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/consent-audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consent Audit
+         * @description Every consent moment in the system, newest first. This view exists so
+         *     a human can answer 'show me her yes' for any recording we hold.
+         */
+        get: operations["consent_audit_api_admin_consent_audit_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/interviews/transition": {
         parameters: {
             query?: never;
@@ -66,6 +104,23 @@ export interface paths {
         put?: never;
         /** Admin Transition */
         post: operations["admin_transition_api_admin_interviews_transition_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/qa-queues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Qa Queues */
+        get: operations["qa_queues_api_admin_qa_queues_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -100,6 +155,27 @@ export interface paths {
         put?: never;
         /** Reminders Tick */
         post: operations["reminders_tick_api_admin_reminders_tick_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/scorecard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Scorecard
+         * @description SCORECARD.md formulas, computed live. Completion rate front and
+         *     center; yellow is red — thresholds live here, not in a human's memory.
+         */
+        get: operations["scorecard_api_admin_scorecard_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -588,6 +664,21 @@ export interface components {
              */
             interview_id: string;
         };
+        /** AuditQueryOut */
+        AuditQueryOut: {
+            /** Action */
+            action: string;
+            /** Actor Type */
+            actor_type: string;
+            /** At */
+            at: string;
+            /** Family */
+            family: string | null;
+            /** Object Id */
+            object_id: string | null;
+            /** Object Type */
+            object_type: string | null;
+        };
         /** AuditRowOut */
         AuditRowOut: {
             /** Action */
@@ -616,6 +707,19 @@ export interface components {
             /** Checkout Url */
             checkout_url: string;
         };
+        /** ConsentRowOut */
+        ConsentRowOut: {
+            /** At */
+            at: string;
+            /** Call Id */
+            call_id: string;
+            /** Family */
+            family: string;
+            /** Kind */
+            kind: string;
+            /** Words */
+            words: string | null;
+        };
         /** CustodyIn */
         CustodyIn: {
             /**
@@ -623,6 +727,19 @@ export interface components {
              * Format: uuid
              */
             new_custodian_id: string;
+        };
+        /** FlaggedCall */
+        FlaggedCall: {
+            /** Disposition */
+            disposition: string | null;
+            /** Family */
+            family: string;
+            /** Id */
+            id: string;
+            /** Quality Flag */
+            quality_flag: string;
+            /** Robot Suspicion */
+            robot_suspicion: boolean;
         };
         /** FunnelIn */
         FunnelIn: {
@@ -634,6 +751,15 @@ export interface components {
             utm: components["schemas"]["Utm"];
             /** Visitor Id */
             visitor_id?: string | null;
+        };
+        /** GateOut */
+        GateOut: {
+            /** G1 Demand */
+            g1_demand: boolean;
+            /** G2 Completion */
+            g2_completion: boolean;
+            /** G3 Momentum */
+            g3_momentum: boolean;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -738,6 +864,17 @@ export interface components {
             /** Role */
             role: string;
         };
+        /** QaArtifact */
+        QaArtifact: {
+            /** Family */
+            family: string;
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Status */
+            status: string;
+        };
         /** QaIn */
         QaIn: {
             /**
@@ -745,6 +882,37 @@ export interface components {
              * @default true
              */
             approve: boolean;
+        };
+        /** QaQueuesOut */
+        QaQueuesOut: {
+            /** Artifacts */
+            artifacts: components["schemas"]["QaArtifact"][];
+            /** Flagged Calls */
+            flagged_calls: components["schemas"]["FlaggedCall"][];
+            /** Stories */
+            stories: components["schemas"]["QaStory"][];
+            /** Transcripts */
+            transcripts: components["schemas"]["QaTranscript"][];
+        };
+        /** QaStory */
+        QaStory: {
+            /** Family */
+            family: string;
+            /** Id */
+            id: string;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+        };
+        /** QaTranscript */
+        QaTranscript: {
+            /** Family */
+            family: string;
+            /** Id */
+            id: string;
+            /** Status */
+            status: string;
         };
         /** RedeemIn */
         RedeemIn: {
@@ -784,6 +952,20 @@ export interface components {
             date: string;
             /** Time */
             time: string;
+        };
+        /** ScorecardOut */
+        ScorecardOut: {
+            /** Families Intaken */
+            families_intaken: number;
+            /** Families Reached Session2 */
+            families_reached_session2: number;
+            gates: components["schemas"]["GateOut"];
+            /** Purchases */
+            purchases: number;
+            /** Session1 Completed */
+            session1_completed: number;
+            /** Session1 Completion Rate */
+            session1_completion_rate: number;
         };
         /** ShareIn */
         ShareIn: {
@@ -1017,6 +1199,70 @@ export interface operations {
             };
         };
     };
+    audit_log_api_admin_audit_log_get: {
+        parameters: {
+            query?: {
+                action?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: {
+                continuity_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditQueryOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    consent_audit_api_admin_consent_audit_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                continuity_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentRowOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     admin_transition_api_admin_interviews_transition_post: {
         parameters: {
             query?: never;
@@ -1039,6 +1285,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TransitionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    qa_queues_api_admin_qa_queues_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                continuity_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QaQueuesOut"];
                 };
             };
             /** @description Validation Error */
@@ -1105,6 +1382,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TickOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    scorecard_api_admin_scorecard_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                continuity_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScorecardOut"];
                 };
             };
             /** @description Validation Error */
