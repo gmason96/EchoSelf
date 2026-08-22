@@ -15,3 +15,5 @@ Status: OPEN → FIXED(commit) → REGRESSION-TESTED(test id).
 | L-008 | test-run@M3 | rls | RLS policy relied on AND short-circuit; unscoped queries crashed on ''::uuid cast | REGRESSION-TESTED: NULLIF policies + test_unscoped_session_sees_nothing |
 | L-009 | test-run@M3 | session-safety | RLS GUC listener re-entered Session during connection provisioning | REGRESSION-TESTED: whole suite exercises listener on every transaction |
 | L-010 | SKEPTIC@M4 | verification | Gate ran `ruff \| tail` without pipefail — exit status masked, false green reported | REGRESSION-TESTED: ci.sh uses set -euo pipefail; decoy drill proves red propagates |
+| L-011 | ADVERSARY@M5 | consent | Revocation span pointed at the revoke request, not the content; request text naming the secret survived redaction | REGRESSION-TESTED: test_golden_path_full_pipeline (June gone from text+audio) |
+| L-012 | ADVERSARY@M5 | consent | Substring consent matching read "I don't know" as the word no | REGRESSION-TESTED: test_ambiguous_consent_twice_is_not_consent |

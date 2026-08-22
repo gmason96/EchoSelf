@@ -127,3 +127,40 @@ masked 4 findings (no pipefail). The findings were cosmetic (quotes, import
 order, stale noqa) and are fixed, but the failure mode is exactly why the
 DoD requires a single `ci.sh` with `set -euo pipefail` rather than ad-hoc
 chains. Ledgered as L-010.
+
+## M5 — Interview pipeline + call-sim harness — PASSED
+- **ARCHITECT:** the InterviewerEngine is a deterministic behavior contract;
+  the future Twilio media-streams voice loop drives the SAME engine, so the
+  craft rules (silence, ladders, consent) are proven once and inherited by
+  the voice layer. Sim audio is real ffmpeg WAV bytes whose duration matches
+  the conversation clock — storage, encryption, and redaction all operate on
+  genuine artifacts.
+- **ADVERSARY:** found the mission-critical bug of the milestone: revocation
+  spans pointed at the revoke REQUEST, not the revoked content — and the
+  request itself ("don't put that in about June") would have survived in
+  transcript and audio, leaking the very secret it protected. Fixed both
+  (prev-turn span + request scrubbing), regression-tested in the golden path.
+  Also: substring consent matching would have read "I don't know" as "no"
+  (word-boundary fix), and a forged Recording insert bypassing the
+  orchestrator is refused by the DATABASE (test proves it).
+- **THE DAUGHTER:** her mother's revocation is honored in text AND audio, and
+  the unredacted original does not survive (store.delete before key swap).
+- **THE MOTHER:** every failure mode simulated and handled: consent declined
+  → zero bytes stored anywhere; ambiguity twice ≠ consent; "is this a robot?"
+  gets the truth BEFORE consent (consent given to a presumed human isn't
+  consent) and flags the call for human follow-up; mid-call hangup keeps
+  partial audio safely and routes to rebooking; long silences get "Mm.", not
+  topic churn; landline degradation rides the pipeline as a quality flag.
+- **THE SKEPTIC:** 59/59 vs real Postgres, ruff/mypy clean, mirror in sync.
+  Verified encrypted-at-rest by reading raw disk bytes (no RIFF magic) and
+  decrypting to real WAV. Verified the no-consent path leaves the object
+  store EMPTY, not just the DB. Two failures during the run were real bugs
+  (robot-question-during-consent, session rollback) — fixed, not waived.
+- **THE STEWARD:** cumulative ≈3.4M vs 6.4M planned through M5. Green.
+
+**Report:** shipped interviewer engine (guide-as-code), sim telephony with
+real audio, consent-gated callflow, transcript/redaction/story pipeline, 33
+new tests incl. all MOTHER failure modes · seats caught a secret-leaking
+redaction bug before any family could be hurt by it · burn 3.4M/6.4M · key
+decision: robot honesty comes BEFORE consent · next: M6 archive + web app +
+bereavement path.

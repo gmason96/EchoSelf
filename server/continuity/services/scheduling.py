@@ -38,11 +38,24 @@ def transition(db: Session, interview: Interview, to_state: str, *,
         has_active_call = db.execute(select(Call.id).where(
             Call.interview_id == interview.id,
             Call.ended_at.is_(None))).first() is not None
+    audio_persisted = consent_granted = False
+    if to_state == sm.COMPLETED:
+        from ..models import ConsentEvent, Recording  # local import: no cycle
+        call_ids = db.execute(select(Call.id).where(
+            Call.interview_id == interview.id)).scalars().all()
+        if call_ids:
+            audio_persisted = db.execute(select(Recording.id).where(
+                Recording.call_id.in_(call_ids))).first() is not None
+            consent_granted = db.execute(select(ConsentEvent.id).where(
+                ConsentEvent.call_id.in_(call_ids),
+                ConsentEvent.kind == "granted")).first() is not None
     sm.check_transition(
         interview.state, to_state,
         scheduled_for=scheduled_for if scheduled_for is not None else interview.scheduled_for,
         tz=tz or interview.timezone,
         has_active_call=has_active_call,
+        audio_persisted=audio_persisted,
+        consent_granted=consent_granted,
         now=now,
     )
     db.add(InterviewTransition(

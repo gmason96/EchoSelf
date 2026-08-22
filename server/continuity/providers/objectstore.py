@@ -61,6 +61,8 @@ class LocalEncryptedStore:
         base = self._path(prefix)
         if not base.exists():
             return []
+        if base.is_file():
+            return [prefix]
         return sorted(str(f.relative_to(self.root))
                       for f in base.rglob("*") if f.is_file() and f.name != ".dev-key")
 
