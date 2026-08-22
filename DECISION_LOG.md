@@ -52,3 +52,13 @@ maximum. Revisit: staging environment with real credentials.
 comparison posts — vendor-biased posts read adversarially) — no purchases, no
 signups (spend/identity hard stops). Where a competitor claim can't be
 verified without an account, it is marked inference, not fact.
+
+**D8 · 08-22 · Terraform provider registry is proxy-blocked (403 CONNECT).**
+IaC verification in this environment = `terraform fmt -check` + HCL parse;
+full `terraform validate`/plan documented as the CI step for network-open
+environments. Alternative: vendoring the AWS provider (~600MB) — rejected on
+disk budget. Revisit: if proxy policy opens registry.terraform.io.
+
+**D9 · 08-22 · DB roles provisioned by infra/db_bootstrap.sql, not Alembic.**
+Roles are cluster-level; migrations stay database-level. Migration 0007 fails
+loudly if bootstrap wasn't run rather than half-applying RLS.

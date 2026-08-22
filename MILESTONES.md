@@ -37,3 +37,28 @@ testcontainers (D1) · next: M1.
 rigor, added export-rate-limit req, two copy rules · burn 0.35M vs 0.6M ·
 key decision: custody renewal charges for stewardship while export stays free
 forever (Remento-inversion) · next: M2 architecture + monorepo skeleton.
+
+## M2 — Architecture — PASSED
+- **ARCHITECT:** RLS-per-family + provider boundaries is the simplest design
+  that survives 10x: tenancy holds even against buggy service code; App
+  Runner + RDS + S3/KMS carries thousands of families before any redesign.
+- **ADVERSARY:** three findings, all fixed before merge: (1) role creation
+  inside a migration (cluster-level object; moved to infra/db_bootstrap.sql
+  with a fail-loud guard in 0007); (2) ORM/migration drift — timestamptz vs
+  timestamp and audit_log bigint (caught by the new schema-parity gate, fixed
+  in ORM); (3) direct probes: cross-tenant write refused by RLS, unscoped
+  read sees zero rows, recording-without-consent refused by trigger,
+  consent/audit tamper refused even for the OWNER role. All held.
+- **THE DAUGHTER / THE MOTHER:** no walkable surface this gate; carried
+  requirement — memorial state must mute commerce chrome (in DESIGN_SYSTEM).
+- **THE SKEPTIC:** re-ran migrate drill (head→base→head), schema parity,
+  SM-mirror --check, and a decoy browser-global to prove the core lint rule
+  can fail (it can). NOT verified: `terraform validate` — registry is
+  proxy-blocked (403); only fmt/parse ran. Recorded as a limitation, not a pass.
+- **THE STEWARD:** cumulative burn ≈0.6M vs 1.8M planned through M2. Green.
+
+**Report:** shipped ARCHITECTURE.md, 7 reversible migrations w/ RLS + consent
+triggers, schema-parity + SM-mirror gates, pnpm workspace + @continuity/core,
+terraform (fmt-validated) + prod compose · seats caught role-in-migration and
+tz drift pre-merge · burn 0.6M/1.8M · key decision: consent gate lives in the
+DATABASE, not just the service layer · next: M3 identity/tenancy/commerce.

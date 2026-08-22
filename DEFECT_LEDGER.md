@@ -10,3 +10,5 @@ Status: OPEN → FIXED(commit) → REGRESSION-TESTED(test id).
 | L-003 | ADVERSARY@M0 | idempotency | Legacy webhook relies solely on `ON CONFLICT`; replay of a *modified* payload with same session id silently ignored rather than flagged | OPEN → M3 |
 | L-004 | ADVERSARY@M0 | secrets | `.env` secrets with no rotation/scoping story; webhook secret optional-empty default | OPEN → M3 |
 | L-005 | THE DAUGHTER@M0 | trust-UX | Post-purchase intake demands mother's phone number before any trust sequence | OPEN → M6 |
+| L-006 | parity-gate@M2 | schema-drift | ORM created_at lacked timezone=True; audit_log.id Integer vs bigserial | FIXED → regression = check_schema_parity.py in ci.sh |
+| L-007 | ADVERSARY@M2 | infra | CREATE ROLE inside migration would half-apply RLS on clusters without CREATEROLE | FIXED → guard in 0007 + db_bootstrap.sql |
