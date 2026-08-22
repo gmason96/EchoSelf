@@ -233,3 +233,27 @@ load/decoy drills, SECURITY.md (OWASP pass, audits clean, nothing waived) ·
 E2E caught two real user-facing bugs unit tests missed · burn 7.6M/11.0M ·
 key decision: dependency CVEs remediated by upgrade rather than waived ·
 next: M9 compliance pack.
+
+## M9 — Compliance pack — PASSED (launch marked counsel-gated)
+- **ARCHITECT:** compliance claims cite the enforcing code and tests, so
+  counsel reviews what the system DOES, not what a memo hopes.
+- **ADVERSARY:** hunted for engineering-cosplay-as-law: found and fixed two
+  overclaims in drafting — "satisfies §632" became "satisfies the strictest
+  reading by construction … counsel must bless" and the AI-disclosure stance
+  is explicitly conditional on Q5 with fallback copy ready.
+- **THE DAUGHTER:** the consent evidence travels in HER export — if anyone
+  ever questions the recording, her family holds the proof, not just us.
+- **THE MOTHER:** her yes is asked every call, her ambiguity is a no, her
+  capacity concerns end recordings; a POA never overrides her voice.
+- **THE SKEPTIC:** verified every code citation in COMPLIANCE.md points at
+  real files/tests; confirmed the ten counsel questions state current
+  behavior accurately (incl. reminder-ladder OFF, no voiceprints). "I am not
+  a lawyer" appears where it must, and launch is gated in writing.
+- **THE STEWARD:** cumulative ≈7.9M vs 11.4M planned through M9. Green.
+
+**Report:** shipped COMPLIANCE.md (recording consent, capacity, AI
+disclosure, data rights, PCI, TCPA) + OPEN_QUESTIONS_FOR_COUNSEL.md (10
+precise questions with hand-over artifacts) · seats stripped legal
+overclaims · burn 7.9M/11.4M · key decision: strictest-state consent
+behavior universally, so counsel blesses one flow, not fifty · next: M10
+launch readiness review.
