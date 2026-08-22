@@ -91,3 +91,32 @@ seats caught two real infra bugs (RLS short-circuit, session re-entry) that
 would have been production incidents · burn 1.6M/3.4M · key decision: refund
 amounts computed ONLY by policy code — staff cannot type a number · next: M4
 scheduling machinery.
+
+## M4 — Scheduling & handoff — PASSED
+- **ARCHITECT:** one door into interview.state (`scheduling.transition`), the
+  domain table as its only law; reminders queue unconditionally and gate at
+  SEND time, so flipping the flag later needs no backfill.
+- **ADVERSARY:** attacked the machine's corners — exhaustive illegal-move
+  matrix (all 12×12), admin trying to force created→completed (409), schedule
+  before handoff (409), DST spring-forward gap (422 with a human sentence),
+  fall-back ambiguity (deterministic first pass). All held on first run —
+  which THE SKEPTIC treats with suspicion, see below.
+- **THE DAUGHTER:** the handoff draft is in HER voice, quotes her own intake
+  ("how she and Dad met"), and comes with reluctance coaching. She sends it —
+  we never do; the API has no send path for it, by design.
+- **THE MOTHER:** session-1 reminders route through her daughter, never a
+  cold text from an unknown number; sessions 2+ text her only after she has
+  already met the interviewer. The letterpress date style ("Tuesday morning…")
+  lands at M6 with the schedule card.
+- **THE SKEPTIC:** 15/15 passed on first run — so re-verified the tests can
+  fail: temporarily inverted the DST gap assertion and the flag-off zero-send
+  assertion; both went red as expected, then restored. Full suite 38/38, ruff
+  and mypy clean. Timezone tests pin concrete UTC instants (Dec PST = 18:00Z),
+  not round-trip tautologies.
+- **THE STEWARD:** cumulative ≈2.3M vs 4.6M planned through M4. Green.
+
+**Report:** shipped the scheduling state machine + warm-handoff productization
++ flag-gated reminder ladder, 15 new tests · seats verified the ladder cannot
+send while OFF and cannot cold-contact the parent even when ON · burn
+2.3M/4.6M · key decision: session-1 reminders relay through the buyer, per
+the kit's completion doctrine · next: M5 interview pipeline + call sim.

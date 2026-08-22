@@ -31,3 +31,44 @@ def issue_refund(body: RefundIn, ctx: Ctx = Depends(staff_ctx)) -> RefundOut:
         raise HTTPException(422, str(exc)) from None
     return RefundOut(refund_id=str(r.id), amount_cents=r.amount_cents,
                      policy_basis=r.policy_basis)
+
+
+# ── M4: state-machine controls + reminder tick ─────────────────────────
+
+class TransitionIn(BaseModel):
+    interview_id: uuid.UUID
+    to_state: str = Field(max_length=30)
+    reason: str = Field(min_length=3, max_length=500)
+
+
+class TransitionOut(BaseModel):
+    interview_id: str
+    state: str
+
+
+@router.post("/interviews/transition", response_model=TransitionOut)
+def admin_transition(body: TransitionIn, ctx: Ctx = Depends(staff_ctx)) -> TransitionOut:
+    from ...domain import statemachine as sm
+    from ...models import Interview
+    from ...services import scheduling
+    iv = ctx.db.get(Interview, body.interview_id)
+    if iv is None:
+        raise HTTPException(404, "no such interview")
+    try:
+        scheduling.transition(ctx.db, iv, body.to_state, actor_type="staff",
+                              actor_id=None, reason=body.reason)
+    except sm.IllegalTransition as exc:
+        raise HTTPException(409, str(exc)) from None
+    return TransitionOut(interview_id=str(iv.id), state=iv.state)
+
+
+class TickOut(BaseModel):
+    sent: int
+    suppressed: int
+
+
+@router.post("/reminders/tick", response_model=TickOut)
+def reminders_tick(ctx: Ctx = Depends(staff_ctx)) -> TickOut:
+    from ...services import scheduling
+    counts = scheduling.reminder_tick(ctx.db)
+    return TickOut(sent=counts["sent"], suppressed=counts["suppressed"])

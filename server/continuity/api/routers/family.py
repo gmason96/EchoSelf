@@ -78,3 +78,85 @@ def overview(ctx: Ctx = Depends(person_ctx)) -> OverviewOut:
                                  timezone=i.timezone) for i in interviews],
         order_status=order.status if order else None,
     )
+
+
+# ── M4: scheduling & handoff ────────────────────────────────────────────
+
+class HandoffDraftOut(BaseModel):
+    sms: str
+    email: str
+    coaching: str
+    storyteller_name: str
+
+
+class ScheduleIn(BaseModel):
+    date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    time: str = Field(pattern=r"^\d{2}:\d{2}$")
+
+
+def _get_interview(ctx: Ctx, interview_id: str) -> "Interview":
+    from uuid import UUID
+    try:
+        iid = UUID(interview_id)
+    except ValueError:
+        raise HTTPException(404, "no such interview") from None
+    iv = ctx.db.get(Interview, iid)
+    if iv is None:
+        raise HTTPException(404, "no such interview")
+    return iv
+
+
+@router.get("/handoff", response_model=HandoffDraftOut)
+def handoff_draft(ctx: Ctx = Depends(buyer_ctx)) -> HandoffDraftOut:
+    from ...services import handoff as handoff_svc
+    try:
+        return HandoffDraftOut(**handoff_svc.draft_for(ctx.db, ctx.principal.family_id))
+    except Exception:
+        raise HTTPException(409, "complete the intake first") from None
+
+
+@router.post("/interviews/{interview_id}/handoff-sent", response_model=InterviewOut)
+def handoff_sent(interview_id: str, ctx: Ctx = Depends(buyer_ctx)) -> InterviewOut:
+    from ...domain import statemachine as sm
+    from ...services import scheduling
+    iv = _get_interview(ctx, interview_id)
+    try:
+        scheduling.transition(ctx.db, iv, sm.HANDOFF_SENT, actor_type="person",
+                              actor_id=ctx.principal.id, reason="buyer sent warm note")
+    except sm.IllegalTransition as exc:
+        raise HTTPException(409, str(exc)) from None
+    return InterviewOut(id=str(iv.id), n=iv.n, state=iv.state,
+                        scheduled_for=None, timezone=iv.timezone)
+
+
+@router.post("/interviews/{interview_id}/handoff-confirmed", response_model=InterviewOut)
+def handoff_confirmed(interview_id: str, ctx: Ctx = Depends(buyer_ctx)) -> InterviewOut:
+    from ...domain import statemachine as sm
+    from ...services import scheduling
+    iv = _get_interview(ctx, interview_id)
+    try:
+        scheduling.transition(ctx.db, iv, sm.HANDOFF_CONFIRMED, actor_type="person",
+                              actor_id=ctx.principal.id,
+                              reason="buyer confirms parent expects the call")
+    except sm.IllegalTransition as exc:
+        raise HTTPException(409, str(exc)) from None
+    return InterviewOut(id=str(iv.id), n=iv.n, state=iv.state,
+                        scheduled_for=None, timezone=iv.timezone)
+
+
+@router.post("/interviews/{interview_id}/schedule", response_model=InterviewOut)
+def schedule_interview(interview_id: str, body: ScheduleIn,
+                       ctx: Ctx = Depends(buyer_ctx)) -> InterviewOut:
+    from ...domain import statemachine as sm
+    from ...services import scheduling
+    iv = _get_interview(ctx, interview_id)
+    try:
+        scheduling.schedule(ctx.db, iv, date_str=body.date, time_str=body.time,
+                            actor_type="person", actor_id=ctx.principal.id)
+    except scheduling.SchedulingError as exc:
+        raise HTTPException(422, str(exc)) from None
+    except sm.IllegalTransition as exc:
+        raise HTTPException(409, str(exc)) from None
+    return InterviewOut(id=str(iv.id), n=iv.n, state=iv.state,
+                        scheduled_for=iv.scheduled_for.isoformat()
+                        if iv.scheduled_for else None, timezone=iv.timezone)
