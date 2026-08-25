@@ -23,9 +23,13 @@ web() { exec pnpm -C "$ROOT/apps/web" dev; }
 case "${1:-up}" in
   up)
     db_up; echo "postgres  ✓ localhost:${CONTINUITY_DB_PORT:-5432}"
-    ( cd "$ROOT/server" && python -m uvicorn continuity.api.app:app --host 127.0.0.1 --port "${API_PORT:-8000}" --reload \
-        >"$ROOT/.localdata/api.log" 2>&1 & echo $! > "$ROOT/.localdata/api.pid" )
-    ( pnpm -C "$ROOT/apps/web" dev --port "${WEB_PORT:-5173}" >"$ROOT/.localdata/web.log" 2>&1 & echo $! > "$ROOT/.localdata/web.pid" )
+    mkdir -p "$ROOT/.localdata"
+    # setsid + </dev/null: fully detach so the terminal (or a tool) isn't
+    # held open by the children's inherited descriptors.
+    ( cd "$ROOT/server" && setsid nohup python -m uvicorn continuity.api.app:app --host 127.0.0.1 \
+        --port "${API_PORT:-8000}" --reload >"$ROOT/.localdata/api.log" 2>&1 </dev/null & echo $! > "$ROOT/.localdata/api.pid" )
+    ( setsid nohup pnpm -C "$ROOT/apps/web" dev --port "${WEB_PORT:-5173}" \
+        >"$ROOT/.localdata/web.log" 2>&1 </dev/null & echo $! > "$ROOT/.localdata/web.pid" )
     for _ in $(seq 1 30); do curl -sf "localhost:${API_PORT:-8000}/healthz" >/dev/null && break; sleep 1; done
     for _ in $(seq 1 30); do curl -sf "localhost:${WEB_PORT:-5173}" >/dev/null && break; sleep 1; done
     echo "api       ✓ http://localhost:${API_PORT:-8000}  (docs: /api/docs · logs: .localdata/api.log)"
@@ -45,7 +49,7 @@ case "${1:-up}" in
     ;;
   status)
     docker ps --filter name=continuity-db --format 'postgres  {{.Status}}' || true
-    curl -sf "localhost:${API_PORT:-8000}/healthz" >/dev/null && echo "api       up (:8000)" || echo "api       down"
+    curl -sf "localhost:${API_PORT:-8000}/healthz" >/dev/null && echo "api       up (:${API_PORT:-8000})" || echo "api       down"
     curl -sf "localhost:${WEB_PORT:-5173}" >/dev/null 2>&1 && echo "web       up (:${WEB_PORT:-5173})" || echo "web       down"
     ;;
   logs) tail -f "$ROOT/.localdata/api.log" "$ROOT/.localdata/web.log" ;;
