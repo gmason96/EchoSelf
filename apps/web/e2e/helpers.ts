@@ -3,7 +3,7 @@ import type { APIRequestContext, Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 
 const SECRET = "test-secret-key-not-for-prod";
-export const API = "http://localhost:8000";
+export const API = `http://localhost:${process.env.API_PORT ?? "8000"}`;
 
 export function sign(payload: string): string {
   return createHmac("sha256", SECRET).update(payload).digest("hex");

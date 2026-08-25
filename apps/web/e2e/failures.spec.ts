@@ -23,7 +23,7 @@ test("failure: DST-nonexistent time is refused with a human sentence",
 test("failure: tampered session cookie lands on sign-in, not an error dump",
      async ({ page, context }) => {
   await context.addCookies([{ name: "continuity_session", value: "forged.aaaa.bbbb",
-                              url: "http://localhost:5173" }]);
+                              url: `http://localhost:${process.env.WEB_PORT ?? "5173"}` }]);
   await page.goto("/archive");
   await expect(page.getByText("Sign in to your family's archive")).toBeVisible();
 });

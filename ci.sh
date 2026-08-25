@@ -6,8 +6,19 @@ set -euo pipefail
 cd "$(dirname "$0")"
 S=server
 
+# Local-dev conveniences (no-ops in CI): repo venv + container proxies
+# for psql/pg_dump on machines without PostgreSQL client tools.
+[ -d .venv ] && . .venv/bin/activate
+[ -d .devbin ] && export PATH="$PWD/.devbin:$PATH"
+
 ensure_pg() {
-  pg_isready -h 127.0.0.1 -q || pg_ctlcluster 16 main start
+  pg_isready -h 127.0.0.1 -q 2>/dev/null && return 0
+  if docker ps --format '{{.Names}}' 2>/dev/null | grep -qx continuity-db; then return 0; fi
+  if [ -f infra/compose.dev.yml ] && command -v docker >/dev/null && docker ps >/dev/null 2>&1; then
+    docker compose -f infra/compose.dev.yml up -d >/dev/null
+    for _ in $(seq 1 40); do docker exec continuity-db pg_isready -U continuity -q 2>/dev/null && return 0; sleep 1; done
+  fi
+  command -v pg_ctlcluster >/dev/null && pg_ctlcluster 16 main start || true
 }
 
 lint() {

@@ -7,6 +7,9 @@
     "strict": true,
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "skipLibCheck": true,
+    // Only the types this app actually uses — otherwise TS scans every
+    // @types/* the pnpm store happens to contain.
+    "types": ["vite/client"],
     "noEmit": true
   },
   "include": ["src"]

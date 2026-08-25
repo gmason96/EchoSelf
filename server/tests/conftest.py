@@ -14,12 +14,18 @@ import tempfile
 
 _TMP = tempfile.mkdtemp(prefix="continuity-objstore-")
 os.environ.setdefault("CONTINUITY_ENV", "test")
+
+# The database port is a machine fact, not a constant: dev machines run other
+# projects, and a hardcoded 5432 will happily point the suite at somebody
+# else's Postgres. One source of truth, overridable per machine.
+DB_PORT = os.environ.get("CONTINUITY_DB_PORT", "5432")
+DB_HOST = os.environ.get("CONTINUITY_DB_HOST", "127.0.0.1")
 os.environ.setdefault(
     "CONTINUITY_DATABASE_URL",
-    "postgresql+psycopg://continuity_app:app@127.0.0.1:5432/continuity_test")
+    f"postgresql+psycopg://continuity_app:app@{DB_HOST}:{DB_PORT}/continuity_test")
 os.environ.setdefault(
     "CONTINUITY_ADMIN_DATABASE_URL",
-    "postgresql+psycopg://continuity:continuity@127.0.0.1:5432/continuity_test")
+    f"postgresql+psycopg://continuity:continuity@{DB_HOST}:{DB_PORT}/continuity_test")
 os.environ.setdefault("CONTINUITY_OBJECT_STORE_DIR", _TMP)
 os.environ.setdefault("CONTINUITY_SECRET_KEY", "test-secret-key-not-for-prod")
 
@@ -39,7 +45,7 @@ def _ensure_test_db() -> None:
     import psycopg
 
     with psycopg.connect(
-            "postgresql://continuity:continuity@127.0.0.1:5432/postgres",
+            f"postgresql://continuity:continuity@{DB_HOST}:{DB_PORT}/postgres",
             autocommit=True) as conn:
         exists = conn.execute(
             "SELECT 1 FROM pg_database WHERE datname='continuity_test'").fetchone()

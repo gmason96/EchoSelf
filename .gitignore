@@ -1,8 +1,21 @@
-.env
-data/
+# Dependencies & build output
+node_modules/
+dist/
+build/
+*.egg-info/
 __pycache__/
 *.pyc
-dist/
-node_modules/
+
+# Local environment (machine-specific; dev-setup.sh regenerates)
+.venv/
+.env
+.env.local
+.localdata/
+.devbin/
+
+# Test & tooling artifacts
 playwright-report/
 test-results/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/

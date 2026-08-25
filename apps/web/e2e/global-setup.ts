@@ -14,7 +14,7 @@ export default function globalSetup() {
   const sql = ["SELECT set_config('app.deletion_sweep','on',false);",
                ...TABLES.map((t) => `DELETE FROM ${t};`)].join(" ");
   execSync(
-    `psql -h 127.0.0.1 -U continuity -d continuity_test -q -c "${sql}"`,
+    `psql -h 127.0.0.1 -p ${process.env.CONTINUITY_DB_PORT ?? "5432"} -U continuity -d continuity_test -q -c "${sql}"`,
     { env: { ...process.env, PGPASSWORD: "continuity" } });
   execSync("rm -rf /tmp/continuity-e2e-objects && mkdir -p /tmp/continuity-e2e-objects");
 }

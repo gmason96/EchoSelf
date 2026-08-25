@@ -5,6 +5,8 @@
     "moduleResolution": "bundler",
     "strict": true,
     "lib": ["ES2022", "DOM"],
+    // Don't hoover up every @types/* in the store — this package needs none.
+    "types": [],
     "skipLibCheck": true
   },
   "include": ["src"]

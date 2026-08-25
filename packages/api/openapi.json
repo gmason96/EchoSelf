@@ -789,6 +789,25 @@
         "title": "RequestLinkIn",
         "type": "object"
       },
+      "RunCallIn": {
+        "properties": {
+          "interview_id": {
+            "format": "uuid",
+            "title": "Interview Id",
+            "type": "string"
+          },
+          "persona": {
+            "default": "dorothy",
+            "title": "Persona",
+            "type": "string"
+          }
+        },
+        "required": [
+          "interview_id"
+        ],
+        "title": "RunCallIn",
+        "type": "object"
+      },
       "ScheduleIn": {
         "properties": {
           "date": {
@@ -844,6 +863,24 @@
           "gates"
         ],
         "title": "ScorecardOut",
+        "type": "object"
+      },
+      "SeedStaffIn": {
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "password": {
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "SeedStaffIn",
         "type": "object"
       },
       "ShareIn": {
@@ -3126,6 +3163,125 @@
         "summary": "Stripe Webhook",
         "tags": [
           "public"
+        ]
+      }
+    },
+    "/api/test/outbox": {
+      "get": {
+        "operationId": "outbox_api_test_outbox_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "type": "object"
+                  },
+                  "title": "Response Outbox Api Test Outbox Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Outbox",
+        "tags": [
+          "test-only"
+        ]
+      }
+    },
+    "/api/test/run-call": {
+      "post": {
+        "description": "Simulated call + pipeline + artifact generation, one shot.",
+        "operationId": "run_call_api_test_run_call_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunCallIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Run Call Api Test Run Call Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Run Call",
+        "tags": [
+          "test-only"
+        ]
+      }
+    },
+    "/api/test/seed-staff": {
+      "post": {
+        "operationId": "seed_staff_api_test_seed_staff_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeedStaffIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Seed Staff Api Test Seed Staff Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Seed Staff",
+        "tags": [
+          "test-only"
         ]
       }
     }

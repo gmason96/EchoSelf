@@ -62,3 +62,14 @@ disk budget. Revisit: if proxy policy opens registry.terraform.io.
 **D9 · 08-22 · DB roles provisioned by infra/db_bootstrap.sql, not Alembic.**
 Roles are cluster-level; migrations stay database-level. Migration 0007 fails
 loudly if bootstrap wasn't run rather than half-applying RLS.
+
+**D11 · 08-24 · Local dev is sudo-free by default.** Postgres in Docker
+(`infra/compose.dev.yml`), psql/pg_dump as container proxies (`.devbin/`),
+ffmpeg from a PyPI static build. Privileged package installs are used only
+if passwordless sudo already exists. Rationale: the founder's machines are
+multi-project workstations without root; setup must never block on an admin.
+
+**D12 · 08-24 · Ports are machine facts, never constants.** `dev-setup.sh`
+picks free ports, records them in `.env.local`, and every consumer (tests,
+vite proxy, playwright, dev.sh) reads them. Motivated by L-020: the old
+constants silently targeted a different project's database on this machine.

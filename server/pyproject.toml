@@ -5,7 +5,7 @@ requires-python = ">=3.11"
 dependencies = [
   "fastapi>=0.115",
   "uvicorn[standard]>=0.30",
-  "pydantic>=2.7",
+  "pydantic[email]>=2.7",   # EmailStr needs email-validator (L-019)
   "pydantic-settings>=2.3",
   "sqlalchemy>=2.0.30",
   "alembic>=1.13",
@@ -18,6 +18,16 @@ dependencies = [
   "prometheus-client>=0.20",
   "python-multipart>=0.0.9",
 ]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+# Explicit package discovery: the server dir holds both `continuity/` and
+# `alembic/`, and setuptools' flat-layout autodiscovery refuses that
+# ambiguity (surfaced on a clean machine — DEFECT_LEDGER L-018).
+[tool.setuptools.packages.find]
+include = ["continuity*"]
 
 [project.optional-dependencies]
 dev = [
